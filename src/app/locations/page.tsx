@@ -27,14 +27,14 @@ export default async function LocationsHubPage() {
       phone: location.phone,
       mapUrl: location.mapUrl,
     }));
-  // Hebbal is not open yet, so it has no /locations/hebbal page. Its card
-  // links to the launch landing page instead.
+  // Hebbal is not open yet, so it is not in the location data. Its card links
+  // to the Hebbal launch page at /locations/hebbal.
   centres.push({
     slug: "hebbal",
     name: "Hebbal",
     address:
       "4th Floor, Old No 3148, 8 & 491/1, Dasarahalli Main Rd, F Block, Sahakara Nagar, Byatarayanapura, Bangalore, Karnataka 560092",
-    href: "/lp/hebbal",
+    href: "/locations/hebbal",
     badge: "Coming soon",
   });
   const neighbourhoods = locations
