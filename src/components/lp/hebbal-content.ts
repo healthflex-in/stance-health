@@ -1,5 +1,5 @@
-// Default copy for the Hebbal launch landing page (/lp/hebbal).
-// content/pages/lp/hebbal.json holds the published version of the same
+// Default copy for the Hebbal launch page (/locations/hebbal).
+// content/pages/locations/hebbal.json holds the published version of the same
 // fields, so the admin can edit them. These values are used when a field
 // is missing or blank there.
 

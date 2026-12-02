@@ -3,6 +3,12 @@ import type { NextConfig } from "next";
 const assetVersion = process.env.NEXT_PUBLIC_ASSET_VERSION || "1";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      // The Hebbal page moved to /locations/hebbal; keep old links and ads working.
+      { source: "/lp/hebbal", destination: "/locations/hebbal", permanent: true },
+    ];
+  },
   images: {
     // Serve the S3 URL as the image src. The optimizer rewrites it to
     // /_next/image, which is what the browser was requesting on Vercel.
