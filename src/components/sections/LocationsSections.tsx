@@ -62,10 +62,15 @@ export function LocationCentersSection({ centres }: { centres: CentreCard[] }) {
           {previewString(props?.heading, "Our Centres")}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {cards.map((centre, index) => (
-            <Link
+          {cards.map((centre, index) => {
+            const href = locationCardHref(centre);
+            // /lp/* landing pages are standalone HTML, not React pages, so they
+            // need a full page load instead of client-side navigation.
+            const CardLink = href.startsWith("/lp/") ? "a" : Link;
+            return (
+            <CardLink
               key={`${centre.slug}-${index}`}
-              href={locationCardHref(centre)}
+              href={href}
               className="group block p-6 rounded-2xl bg-[#1a3358] border border-white/5 hover:border-[#cdfe71]/40 hover:shadow-[0_8px_30px_rgba(205,254,113,0.08)] hover:-translate-y-1 transition-all duration-300"
             >
               <div className="flex items-start justify-between mb-3">
@@ -81,8 +86,9 @@ export function LocationCentersSection({ centres }: { centres: CentreCard[] }) {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                 </svg>
               </div>
-            </Link>
-          ))}
+            </CardLink>
+            );
+          })}
         </div>
       </div>
     </section>
