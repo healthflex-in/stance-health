@@ -1,12 +1,50 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import BookingCta from "@/components/BookingCta";
 import { previewText, useAdminPreviewBlock, type AdminPreviewBlock } from "@/components/PreviewDraft";
 import { usePublishedBlock } from "@/components/PublishedContent";
 import { publishedString } from "@/lib/published-fields";
-import { BOOKING_URL, HERO_VIDEO } from "@/lib/constants";
+import { BOOKING_URL } from "@/lib/constants";
 
-const VIDEO_URL = HERO_VIDEO;
+// Served from public/assets. Both files are H.264, silent, with faststart so
+// playback begins before the whole file has downloaded.
+const VIDEO_URL = "/assets/home-hero-desktop.mp4";
+const MOBILE_VIDEO_URL = "/assets/home-hero-mobile.mp4";
+const POSTER_URL = "/assets/home-hero-desktop-poster.jpg";
+const MOBILE_POSTER_URL = "/assets/home-hero-mobile-poster.jpg";
+
+// Phones, and tablets held upright, get the vertical cut.
+const MOBILE_VIDEO_QUERY = "(max-width: 779px), (orientation: portrait) and (max-width: 1024px)";
+
+type HeroMedia = { src: string; poster?: string };
+type ScreenKind = "mobile" | "desktop" | "unknown";
+
+// Picks one video after mount, so the browser only ever requests the one that
+// matches the screen. Re-picks if the viewport crosses the breakpoint.
+function subscribeToScreen(onChange: () => void) {
+  const query = window.matchMedia(MOBILE_VIDEO_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+const readScreen = (): ScreenKind => (window.matchMedia(MOBILE_VIDEO_QUERY).matches ? "mobile" : "desktop");
+// The server cannot know the screen, so it renders no source at all.
+const readServerScreen = (): ScreenKind => "unknown";
+
+function useHeroMedia(
+  desktopSrc: string,
+  desktopPoster: string | undefined,
+  mobileSrc: string,
+  mobilePoster: string | undefined,
+): HeroMedia | null {
+  const screen = useSyncExternalStore(subscribeToScreen, readScreen, readServerScreen);
+  if (!mobileSrc) return { src: desktopSrc, poster: desktopPoster };
+  if (screen === "unknown") return null;
+  return screen === "mobile"
+    ? { src: mobileSrc, poster: mobilePoster }
+    : { src: desktopSrc, poster: desktopPoster };
+}
+
 const DEFAULT_HEADLINE = "Welcome To Stance Health";
 const DEFAULT_PARAGRAPH =
   "Evidence-backed Orthopaedic Rehab, where Medical Science & Technology are tailored for your performance and recovery";
@@ -45,6 +83,19 @@ export default function Hero({ previewBlock }: { previewBlock?: AdminPreviewBloc
   const videoUrl = (draft
     ? previewText(draft, "videoUrl", VIDEO_URL)
     : publishedString(published?.props, "videoUrl", VIDEO_URL)) || VIDEO_URL;
+  const savedMobileUrl = (draft
+    ? previewText(draft, "videoUrlMobile", "")
+    : publishedString(published?.props, "videoUrlMobile", "")).trim();
+  // A custom desktop video saved in the CMS without a mobile one plays on all
+  // screens, so phones never show a mismatched default.
+  const usingDefaultVideo = videoUrl === VIDEO_URL;
+  const mobileVideoUrl = savedMobileUrl || (usingDefaultVideo ? MOBILE_VIDEO_URL : "");
+  const activeMedia = useHeroMedia(
+    videoUrl,
+    usingDefaultVideo ? POSTER_URL : undefined,
+    mobileVideoUrl,
+    mobileVideoUrl === MOBILE_VIDEO_URL ? MOBILE_POSTER_URL : undefined,
+  );
   const ctaLabel = draft
     ? previewText(draft, "ctaLabel", "Book an Appointment")
     : publishedString(published?.props, "ctaLabel", "Book an Appointment");
@@ -66,17 +117,19 @@ export default function Hero({ previewBlock }: { previewBlock?: AdminPreviewBloc
     <header className="homepage-banner">
       <section className="banner-slide">
         <video
+          key={activeMedia?.src ?? "pending"}
           width="100%"
           height="100%"
           muted
           autoPlay
           loop
           playsInline
-          preload="auto"
+          preload={activeMedia ? "auto" : "none"}
+          poster={activeMedia?.poster}
           aria-hidden={videoDecorative || undefined}
           aria-label={!videoDecorative && videoTitle ? videoTitle : undefined}
         >
-          <source src={videoUrl} type="video/mp4" />
+          {activeMedia ? <source src={activeMedia.src} type="video/mp4" /> : null}
         </video>
 
         <div className="banner-overlay" />
