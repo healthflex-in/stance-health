@@ -51,6 +51,11 @@ export function normalizeAssetUrl(value: string): string {
     if (local && /\.(mp4|webm|mov|m4v)(\?|$)/i.test(local[1])) {
       return `${withoutHash}${hash}`;
     }
+    // Landing-page images (public/assets/images/lp/...) are served from the
+    // site itself and were never uploaded to the bucket, where they 403.
+    if (local && local[1].startsWith("images/lp/")) {
+      return `${withoutHash}${hash}`;
+    }
     if (local) url = `${ASSET_BASE}/stance-health/${local[1]}`;
   }
 
