@@ -18,6 +18,7 @@ const HARDCODED_SLUGS = new Set([
   "injury-management",
   "locations",
   "lp/assessment",
+  "lp/general-physiotherapy",
   "lp/back-pain",
   "package-validity-policy",
   "partners",
