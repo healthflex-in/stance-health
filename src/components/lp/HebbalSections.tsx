@@ -5,6 +5,7 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import BookingCta from "@/components/BookingCta";
 import { usePreviewProps } from "@/components/preview/usePreviewDraft";
+import { scrollLoopRow, useAutoScroll, useLaunch } from "@/components/lp/launch-context";
 import { previewAsset, previewJoinedPrefix, previewList, previewString } from "@/lib/preview-draft";
 import {
   HEBBAL_AUDIENCE,
@@ -20,8 +21,8 @@ import {
   HEBBAL_WHY_STANCE,
 } from "@/components/lp/hebbal-content";
 
-// Saves sign-ups to the "Hebbal Waitlist Leads" Google Sheet (see src/lib/hebbal-waitlist-sheet.ts).
-const WAITLIST_ENDPOINT = "/api/hebbal/waitlist";
+// Sign-ups go to the route in the page's LaunchProvider (launch-context.tsx):
+// /api/hebbal/waitlist by default, /api/hennur/waitlist on the Hennur page.
 const WAITLIST_ID = "waitlist";
 const CONTAINER = "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8";
 const SECTION = "py-14 sm:py-20";
@@ -211,12 +212,20 @@ export function HebbalTestimonialsSection({ sourceType = "HebbalTestimonials" }:
   const props = usePreviewProps(sourceType);
   const items = previewList(props?.testimonials, HEBBAL_TESTIMONIALS.testimonials);
   const track = useRef<HTMLDivElement>(null);
+  const { autoScroll = false } = useLaunch();
+  useAutoScroll(track, autoScroll);
+  // Auto-scroll loops through a second, hidden copy of the cards.
+  const shown = autoScroll ? [...items, ...items] : items;
 
   const scroll = (dir: 1 | -1) => {
     const el = track.current;
     if (!el) return;
     const card = el.querySelector("article");
     const step = (card?.getBoundingClientRect().width ?? el.clientWidth) + 24;
+    if (autoScroll) {
+      scrollLoopRow(el, dir, step);
+      return;
+    }
     const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
     const atStart = el.scrollLeft <= 4;
     const left = dir === 1 ? (atEnd ? 0 : el.scrollLeft + step) : atStart ? el.scrollWidth : el.scrollLeft - step;
@@ -235,15 +244,22 @@ export function HebbalTestimonialsSection({ sourceType = "HebbalTestimonials" }:
           ref={track}
           tabIndex={0}
           aria-label="Patient testimonials"
-          className="-mx-2 -mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto px-2 pb-4 pt-14 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className={`-mx-2 -mt-8 flex gap-6 overflow-x-auto px-2 pb-4 pt-14 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+            autoScroll ? "cursor-grab select-none [mask-image:linear-gradient(90deg,transparent,#000_3%,#000_97%,transparent)]" : "snap-x snap-mandatory"
+          }`}
         >
-          {items.map((t, i) => (
+          {shown.map((t, idx) => {
+            const i = idx % items.length;
+            const copy = idx >= items.length;
+            return (
             <article
-              key={`${t.name}-${i}`}
+              key={`${t.name}-${idx}`}
+              aria-hidden={copy || undefined}
+              inert={copy || undefined}
               className="relative flex shrink-0 basis-[85%] snap-center -skew-x-[4deg] flex-col rounded-3xl bg-[#2f2a66] px-7 pb-7 pt-[3.25rem] min-[700px]:basis-[calc(50%-0.75rem)] lg:basis-[calc(33.333%-1rem)] [&>*]:skew-x-[4deg]"
             >
               <div className="absolute -top-11 left-6 z-[2] h-24 w-24 overflow-hidden rounded-full bg-[#111] shadow-[0_8px_24px_rgba(0,0,0,0.4)]">
-                <Image src={localAsset(t.photo, HEBBAL_TESTIMONIALS.testimonials[i]?.photo ?? HEBBAL_TESTIMONIALS.testimonials[0].photo)} alt={t.name} width={96} height={96} className="h-full w-full object-cover" />
+                <Image src={localAsset(t.photo, HEBBAL_TESTIMONIALS.testimonials[i]?.photo ?? HEBBAL_TESTIMONIALS.testimonials[0].photo)} alt={t.name} width={96} height={96} draggable={false} className="h-full w-full object-cover" />
               </div>
               <QuoteMark />
               <p className="mb-7 flex-1 px-2 text-sm font-semibold italic leading-[1.65] text-white/80">“{t.quote}”</p>
@@ -256,7 +272,8 @@ export function HebbalTestimonialsSection({ sourceType = "HebbalTestimonials" }:
                 </p>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
         <div className="mt-8 flex justify-center gap-4">
           {(["left", "right"] as const).map((dir) => (
@@ -279,7 +296,28 @@ export function HebbalTestimonialsSection({ sourceType = "HebbalTestimonials" }:
 // ── 3. Waitlist ────────────────────────────────────────────────────────────
 type FormState = "idle" | "submitting" | "error";
 
+// Keeps 10 digits; a pasted "+91 98765 43210" or "098765 43210" becomes 9876543210.
+function mobileDigits(value: string): string {
+  let digits = value.replace(/\D/g, "");
+  if (digits.length > 10 && digits.startsWith("91")) digits = digits.slice(2);
+  else if (digits.length > 10 && digits.startsWith("0")) digits = digits.slice(1);
+  return digits.slice(0, 10);
+}
+
+// Where the visitor came from, for the lead sheet.
+function leadContext() {
+  const params = new URLSearchParams(window.location.search);
+  return {
+    pageUrl: window.location.href.split("#")[0],
+    referrer: document.referrer,
+    utmSource: params.get("utm_source") ?? "",
+    utmMedium: params.get("utm_medium") ?? "",
+    utmCampaign: params.get("utm_campaign") ?? "",
+  };
+}
+
 function WaitlistForm({ ctaLabel, onDone }: { ctaLabel: string; onDone: () => void }) {
+  const { slug, waitlistEndpoint } = useLaunch();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [errors, setErrors] = useState({ name: false, phone: false });
@@ -292,10 +330,10 @@ function WaitlistForm({ ctaLabel, onDone }: { ctaLabel: string; onDone: () => vo
     if (next.name || next.phone) return;
     setState("submitting");
     try {
-      const response = await fetch(WAITLIST_ENDPOINT, {
+      const response = await fetch(waitlistEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), phone: phone.trim() }),
+        body: JSON.stringify({ name: name.trim(), phone: phone.trim(), ...leadContext() }),
       });
       if (!response.ok) throw new Error(`Waitlist save failed (${response.status})`);
       onDone();
@@ -317,9 +355,9 @@ function WaitlistForm({ ctaLabel, onDone }: { ctaLabel: string; onDone: () => vo
       )}
       <form noValidate onSubmit={submit} className="grid grid-cols-1 items-start gap-x-4 min-[720px]:grid-cols-[1fr_1fr_auto]">
         <div className="mb-4 min-[720px]:mb-0">
-          <label htmlFor="hebbal-name" className={label}>Name *</label>
+          <label htmlFor={`${slug}-name`} className={label}>Name *</label>
           <input
-            id="hebbal-name"
+            id={`${slug}-name`}
             name="name"
             type="text"
             autoComplete="name"
@@ -332,17 +370,17 @@ function WaitlistForm({ ctaLabel, onDone }: { ctaLabel: string; onDone: () => vo
           {errors.name && <p className="mt-1 text-xs text-red-400">Please enter your name.</p>}
         </div>
         <div className="mb-4 min-[720px]:mb-0">
-          <label htmlFor="hebbal-phone" className={label}>Phone Number *</label>
+          <label htmlFor={`${slug}-phone`} className={label}>Phone Number *</label>
           <input
-            id="hebbal-phone"
+            id={`${slug}-phone`}
             name="phone"
             type="tel"
             inputMode="numeric"
             autoComplete="tel"
-            maxLength={10}
+            maxLength={16}
             placeholder="10-digit mobile no."
             value={phone}
-            onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+            onChange={(e) => setPhone(mobileDigits(e.target.value))}
             aria-invalid={errors.phone}
             className={`${input} ${errors.phone ? "border-red-400" : "border-white/10"}`}
           />
@@ -473,6 +511,7 @@ function pointList(value: unknown, fallback: string[]): string[] {
 
 export function HebbalToolsSection({ sourceType = "HebbalTools" }: { sourceType?: string }) {
   const props = usePreviewProps(sourceType);
+  const { slug } = useLaunch();
   const tools = previewList(props?.tools, HEBBAL_TOOLS.tools);
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -519,9 +558,9 @@ export function HebbalToolsSection({ sourceType = "HebbalTools" }: { sourceType?
                 ref={(el) => { tabs.current[i] = el; }}
                 type="button"
                 role="tab"
-                id={`hebbal-tool-tab-${i}`}
+                id={`${slug}-tool-tab-${i}`}
                 aria-selected={on}
-                aria-controls="hebbal-tool-panel"
+                aria-controls={`${slug}-tool-panel`}
                 tabIndex={on ? 0 : -1}
                 onClick={() => select(i)}
                 onKeyDown={(e) => onKey(e, i)}
@@ -538,9 +577,9 @@ export function HebbalToolsSection({ sourceType = "HebbalTools" }: { sourceType?
         <AnimatePresence mode="wait">
           <motion.div
             key={current}
-            id="hebbal-tool-panel"
+            id={`${slug}-tool-panel`}
             role="tabpanel"
-            aria-labelledby={`hebbal-tool-tab-${current}`}
+            aria-labelledby={`${slug}-tool-tab-${current}`}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
@@ -664,6 +703,7 @@ export function HebbalHowItWorksSection({ sourceType = "HebbalHowItWorks" }: { s
 // ── 9. Our centres ─────────────────────────────────────────────────────────
 export function HebbalCentresSection({ sourceType = "HebbalCentres" }: { sourceType?: string }) {
   const props = usePreviewProps(sourceType);
+  const { slug } = useLaunch();
   const centres = previewList(props?.centres, HEBBAL_CENTRES.centres);
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -710,9 +750,9 @@ export function HebbalCentresSection({ sourceType = "HebbalCentres" }: { sourceT
                   ref={(el) => { tabs.current[i] = el; }}
                   type="button"
                   role="tab"
-                  id={`hebbal-centre-tab-${i}`}
+                  id={`${slug}-centre-tab-${i}`}
                   aria-selected={on}
-                  aria-controls="hebbal-centre-panel"
+                  aria-controls={`${slug}-centre-panel`}
                   tabIndex={on ? 0 : -1}
                   onClick={() => setActive(i)}
                   onKeyDown={(e) => onKey(e, i)}
@@ -725,7 +765,7 @@ export function HebbalCentresSection({ sourceType = "HebbalCentres" }: { sourceT
               );
             })}
           </div>
-          <div id="hebbal-centre-panel" role="tabpanel" aria-labelledby={`hebbal-centre-tab-${current}`} className="flex flex-col gap-5">
+          <div id={`${slug}-centre-panel`} role="tabpanel" aria-labelledby={`${slug}-centre-tab-${current}`} className="flex flex-col gap-5">
             <div className="grid grid-cols-1 items-end gap-4 xl:grid-cols-[1fr_auto] xl:gap-8">
               <div>
                 <h3 className="mb-2 text-[1.15rem] text-white">{centre.title || `Stance Health ${centre.name}`}</h3>
@@ -766,12 +806,14 @@ export function HebbalCentresSection({ sourceType = "HebbalCentres" }: { sourceT
 }
 
 // ── 10. FAQ ────────────────────────────────────────────────────────────────
-export function HebbalFaqSection({ sourceType = "HebbalFaq" }: { sourceType?: string }) {
+// band: the section background. Pages that add a section before the FAQ can
+// switch it to navy so the dark and navy bands keep alternating.
+export function HebbalFaqSection({ sourceType = "HebbalFaq", band = "dark" }: { sourceType?: string; band?: "dark" | "navy" }) {
   const props = usePreviewProps(sourceType);
   const faqs = previewList(props?.faqs, HEBBAL_FAQ.faqs);
   const [open, setOpen] = useState<number | null>(null);
   return (
-    <section className={`bg-[#0c1b30] ${SECTION}`} data-preview-block={sourceType}>
+    <section className={`${band === "navy" ? "bg-[#132644]" : "bg-[#0c1b30]"} ${SECTION}`} data-preview-block={sourceType}>
       <div className={CONTAINER}>
         <Heading
           highlight={previewString(props?.headingHighlight, HEBBAL_FAQ.headingHighlight)}

@@ -94,7 +94,7 @@ function publishedSeo(value: unknown): PublishedSeo | undefined {
   };
 }
 
-const HIDDEN_SLUGS = new Set(["navbar", "footer", "qr", "download", "lp/assessment", "locations/hebbal"]);
+const HIDDEN_SLUGS = new Set(["navbar", "footer", "qr", "download", "lp/assessment", "locations/hebbal", "locations/hennur"]);
 
 export function publishedPath(page: PublishedPage): string {
   const canonical = page.seo?.canonical?.trim() ?? "";
