@@ -17,9 +17,9 @@ export const HEBBAL_HERO = {
   trustLabel: "Trusted care, proven results",
   stats: [
     { icon: "pin", label: "6 centres across Bengaluru" },
-    { icon: "users", label: "4,800+ patients treated" },
-    { icon: "pulse", label: "68,000+ sessions delivered" },
-    { icon: "star", label: "4.9/5 from 1,200+ reviews" },
+    { icon: "users", label: "5,100+ patients treated" },
+    { icon: "pulse", label: "70,000+ sessions delivered" },
+    { icon: "star", label: "4.9/5 from 450+ reviews" },
   ],
 };
 
