@@ -28,6 +28,7 @@ import {
   HebbalWaitlistSection,
   HebbalWhyStanceSection,
 } from "@/components/lp/HebbalSections";
+import { LaunchTeamSection } from "@/components/lp/LaunchTeamSection";
 import {
   AboutCtaSection,
   AboutHeroSection,
@@ -245,6 +246,8 @@ export function SectionForType({ type }: { type: string }) {
       return <HebbalFaqSection />;
     case "HebbalFinalCta":
       return <HebbalFinalCtaSection />;
+    case "LaunchTeam":
+      return <LaunchTeamSection />;
     case "AcademiesStats":
       return <AcademiesStatsSection />;
     case "AcademiesPartners":

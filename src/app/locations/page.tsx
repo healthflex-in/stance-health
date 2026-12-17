@@ -27,16 +27,27 @@ export default async function LocationsHubPage() {
       phone: location.phone,
       mapUrl: location.mapUrl,
     }));
-  // Hebbal is not open yet, so it is not in the location data. Its card links
-  // to the Hebbal launch page at /locations/hebbal.
-  centres.push({
-    slug: "hebbal",
-    name: "Hebbal",
-    address:
-      "4th Floor, Old No 3148, 8 & 491/1, Dasarahalli Main Rd, F Block, Sahakara Nagar, Byatarayanapura, Bangalore, Karnataka 560092",
-    href: "/locations/hebbal",
-    badge: "Coming soon",
-  });
+  // Hebbal and Hennur are not in the location data yet. Hebbal is open (the
+  // card shows the default "Centre" label) and links to its page at
+  // /locations/hebbal. Hennur is not open yet; its card links to the Hennur
+  // launch page at /locations/hennur.
+  centres.push(
+    {
+      slug: "hebbal",
+      name: "Hebbal",
+      address:
+        "4th Floor, Old No 3148, 8 & 491/1, Dasarahalli Main Rd, F Block, Sahakara Nagar, Byatarayanapura, Bangalore, Karnataka 560092",
+      href: "/locations/hebbal",
+    },
+    {
+      slug: "hennur",
+      name: "Hennur",
+      address:
+        "Ward No. 24, Third Floor, Khatha Number 889/729/11/1, Hennur Main Road, HBR Layout, Bengaluru, Karnataka 560043",
+      href: "/locations/hennur",
+      badge: "Coming soon",
+    },
+  );
   const neighbourhoods = locations
     .filter((location) => location.type === "neighbourhood")
     .map((location) => ({
