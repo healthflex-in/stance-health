@@ -8,6 +8,19 @@ import { BASE_URL, BOOKING_URL } from "@/lib/constants";
 
 type Props = { params: Promise<{ slug: string }> };
 
+// Centres that have a location page but no /conditions/<slug>/in-<centre>
+// pages. They show on every condition page and link to /locations/<centre>.
+const LOCATION_PAGE_CENTRES = ["hebbal", "hennur"];
+
+function careLocations(slug: string, locations: string[]) {
+  return [...new Set([...locations, ...LOCATION_PAGE_CENTRES])].map((loc) => ({
+    slug: loc,
+    href: LOCATION_PAGE_CENTRES.includes(loc)
+      ? `/locations/${loc}`
+      : `/conditions/${slug}/in-${loc}`,
+  }));
+}
+
 export async function generateStaticParams() {
   const conditions = await getAllConditions();
   return conditions.map((c) => ({ slug: c.slug }));
@@ -39,6 +52,8 @@ export default async function ConditionPage({ params }: Props) {
   const relatedServices = allServices.filter((s) =>
     condition.relatedServices.includes(s.slug)
   );
+
+  const locations = careLocations(condition.slug, condition.locations);
 
   const medicalSchema = {
     "@context": "https://schema.org",
@@ -105,19 +120,19 @@ export default async function ConditionPage({ params }: Props) {
           </div>
 
           {/* Location variants */}
-          {condition.locations.length > 0 && (
+          {locations.length > 0 && (
             <div className="mb-10 p-4 rounded-xl bg-[#1a3358] border border-white/5">
               <p className="text-xs text-white/40 uppercase tracking-wider mb-3">
                 Find care near you
               </p>
               <div className="flex flex-wrap gap-2">
-                {condition.locations.map((loc) => (
+                {locations.map((loc) => (
                   <Link
-                    key={loc}
-                    href={`/conditions/${condition.slug}/in-${loc}`}
+                    key={loc.slug}
+                    href={loc.href}
                     className="text-sm px-3 py-1.5 rounded-full bg-white/5 text-white/70 hover:bg-[#cdfe71]/10 hover:text-[#cdfe71] transition-colors"
                   >
-                    {loc
+                    {loc.slug
                       .split("-")
                       .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
                       .join(" ")}
