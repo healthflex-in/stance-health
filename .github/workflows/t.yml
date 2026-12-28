@@ -1,0 +1,9 @@
+name: t
+on:
+  push:
+    branches: [ feat/johon-dump ]
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo hi $(whoami)

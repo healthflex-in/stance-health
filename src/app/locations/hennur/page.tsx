@@ -42,8 +42,8 @@ export default function HennurLandingPage() {
       <LaunchProvider value={{ slug: "hennur", waitlistEndpoint: "/api/hennur/waitlist", autoScroll: true }}>
         <main>
           <HebbalHeroSection />
-          <HebbalTestimonialsSection />
           <HebbalWaitlistSection />
+          <HebbalTestimonialsSection />
           <HebbalAudienceSection />
           <HebbalWhyStanceSection />
           <HebbalToolsSection />
