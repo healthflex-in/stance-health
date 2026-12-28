@@ -144,7 +144,8 @@
             "icon": "bell",
             "title": "Athletes"
           }
-        ]
+        ],
+        "ctaLabel": "Join the Waitlist"
       }
     },
     {
@@ -244,7 +245,8 @@
               "Selected agility and reactivity tests"
             ]
           }
-        ]
+        ],
+        "ctaLabel": "Join the Waitlist"
       }
     },
     {

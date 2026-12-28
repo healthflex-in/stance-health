@@ -89,6 +89,7 @@ export const HEBBAL_WAITLIST = {
 };
 
 export const HEBBAL_AUDIENCE = {
+  ctaLabel: "",
   headingPrefix: "Built for",
   headingHighlight: "Every Body in Motion",
   items: [
@@ -136,6 +137,7 @@ export const HEBBAL_WHY_STANCE = {
 };
 
 export const HEBBAL_TOOLS = {
+  ctaLabel: "",
   eyebrow: "Our Assessment Tools",
   tools: [
     {
