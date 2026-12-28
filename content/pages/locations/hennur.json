@@ -40,6 +40,18 @@
       }
     },
     {
+      "id": "lp-hennur-waitlist",
+      "type": "HebbalWaitlist",
+      "props": {
+        "ctaLabel": "Join the Waitlist",
+        "description": "Your exclusive Hennur launch offer starts with one step: join the waitlist.",
+        "headingHighlight": "Hennur launch offer",
+        "headingPrefix": "Unlock your",
+        "successMessage": "We’ll keep you updated on our Hennur launch.",
+        "successTitle": "You’re on the list!"
+      }
+    },
+    {
       "id": "lp-hennur-testimonials",
       "type": "HebbalTestimonials",
       "props": {
@@ -103,18 +115,6 @@
             "role": "Founding Team Stable Money"
           }
         ]
-      }
-    },
-    {
-      "id": "lp-hennur-waitlist",
-      "type": "HebbalWaitlist",
-      "props": {
-        "ctaLabel": "Join the Waitlist",
-        "description": "Your exclusive Hennur offer starts with one step: join the waitlist.",
-        "headingHighlight": "Hennur",
-        "headingPrefix": "Be the first to know about",
-        "successMessage": "We’ll keep you updated on our Hennur launch.",
-        "successTitle": "You’re on the list!"
       }
     },
     {
