@@ -162,6 +162,8 @@ export function HebbalHeroSection({ sourceType = "HebbalHero" }: { sourceType?: 
   const props = usePreviewProps(sourceType);
   const video = previewAsset(props?.video, HEBBAL_HERO.video);
   const stats = previewList(props?.stats, HEBBAL_HERO.stats);
+  // Optional line under the headline (e.g. the Hennur launch offer). Empty = not shown.
+  const description = previewString(props?.description, HEBBAL_HERO.description);
   return (
     <section className="relative flex min-h-[100svh] items-end overflow-hidden pt-20" data-preview-block={sourceType}>
       <video key={video} className="absolute inset-0 h-full w-full object-cover" muted autoPlay loop playsInline preload="auto" aria-hidden="true">
@@ -174,6 +176,9 @@ export function HebbalHeroSection({ sourceType = "HebbalHero" }: { sourceType?: 
           {previewJoinedPrefix(props?.headingPrefix, HEBBAL_HERO.headingPrefix)}{" "}
           <span className="text-[#cdfe71]">{previewString(props?.headingHighlight, HEBBAL_HERO.headingHighlight)}</span>
         </h1>
+        {description ? (
+          <p className="-mt-1 mb-7 max-w-[34rem] text-base leading-relaxed text-white/85 sm:mb-8 sm:text-lg">{description}</p>
+        ) : null}
         <WaitlistLink label={previewString(props?.ctaLabel, HEBBAL_HERO.ctaLabel)} className="mb-9 px-8 py-3 text-sm" />
         <p className="mb-3.5 text-xs uppercase leading-snug tracking-[0.12em] text-white/65 sm:text-[0.8rem]">
           {previewString(props?.trustLabel, HEBBAL_HERO.trustLabel)}

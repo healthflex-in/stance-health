@@ -16,6 +16,7 @@
         "ctaLabel": "Join the Waitlist",
         "headingHighlight": "Hennur",
         "headingPrefix": "Stance Health is coming to",
+        "description": "Be first in line at Stance Hennur. Join the waitlist for a special launch offer.",
         "stats": [
           {
             "icon": "pin",
@@ -109,7 +110,7 @@
       "type": "HebbalWaitlist",
       "props": {
         "ctaLabel": "Join the Waitlist",
-        "description": "Join the waitlist for updates on our upcoming Hennur centre.",
+        "description": "Your exclusive Hennur offer starts with one step: join the waitlist.",
         "headingHighlight": "Hennur",
         "headingPrefix": "Be the first to know about",
         "successMessage": "We’ll keep you updated on our Hennur launch.",
