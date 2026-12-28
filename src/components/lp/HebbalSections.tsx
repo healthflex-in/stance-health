@@ -63,6 +63,18 @@ function WaitlistLink({ label, className = "" }: { label: string; className?: st
   );
 }
 
+// Centred "Join the Waitlist" button at the end of a section. Shown only when the
+// block sets ctaLabel. Mobile first: a wide, easy-to-tap button on phones, a
+// normal-width pill from 640px up.
+function SectionWaitlistCta({ label }: { label: string }) {
+  if (!label) return null;
+  return (
+    <div className="mt-10 flex justify-center sm:mt-12">
+      <WaitlistLink label={label} className="flex min-h-11 w-full max-w-[20rem] items-center justify-center px-8 text-sm sm:inline-flex sm:w-auto sm:max-w-none" />
+    </div>
+  );
+}
+
 const ICON_PATHS: Record<string, ReactNode> = {
   pin: (
     <>
@@ -461,6 +473,7 @@ export function HebbalAudienceSection({ sourceType = "HebbalAudience" }: { sourc
             </div>
           ))}
         </div>
+        <SectionWaitlistCta label={previewString(props?.ctaLabel, HEBBAL_AUDIENCE.ctaLabel)} />
       </div>
     </section>
   );
@@ -620,6 +633,7 @@ export function HebbalToolsSection({ sourceType = "HebbalTools" }: { sourceType?
             </div>
           </motion.div>
         </AnimatePresence>
+        <SectionWaitlistCta label={previewString(props?.ctaLabel, HEBBAL_TOOLS.ctaLabel)} />
       </div>
     </section>
   );
