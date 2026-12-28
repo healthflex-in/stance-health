@@ -12,6 +12,7 @@ const IMG = "/assets/images/hebbal";
 export const HEBBAL_HERO = {
   headingPrefix: "Stance Health is coming to",
   headingHighlight: "Hebbal",
+  description: "",
   ctaLabel: "Join the Waitlist",
   video: `${VIDEO_ASSETS}/hero_assessment.mp4`,
   trustLabel: "Trusted care, proven results",
